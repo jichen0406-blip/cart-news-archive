@@ -284,7 +284,13 @@
     // ---- 标签（来自知识库）----
     var kb = KB && KB.articles[String(it.id)];
     if (kb) {
-      var tagNames = [].concat(kb.tags.targets || [], kb.tags.drugs || [], kb.tags.diseases || []);
+      var tagNames = [].concat(
+        kb.tags.targets || [],
+        kb.tags.drugs || [],
+        kb.tags.diseases || [],
+        // 主题词（桥接治疗 / MRD / 感染…）放在最后，最多显示 2 个
+        (kb.tags.topics || []).slice(0, 2)
+      );
       if (kb.tags.studyType && kb.tags.studyType !== "其他") tagNames.unshift(kb.tags.studyType);
       if (kb.offTopic) tagNames.unshift("领域外待清理");
       if (tagNames.length) {
