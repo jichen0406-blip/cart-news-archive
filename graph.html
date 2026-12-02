@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识星图 · CAR-T 新闻档案</title>
+<meta name="description" content="CAR-T / 多发性骨髓瘤新闻的知识图谱：主题之间怎么共现、文章之间怎么相关。">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="graph-page">
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">
+      <a class="brand-mark" href="index.html" title="返回首页">
+        <img src="assets/logo-en.png" alt="IASO Biotechnology · 驯鹿生物" width="237" height="160">
+      </a>
+      <div class="brand-text">
+        <h1>知识星图</h1>
+        <p>文献之间怎么关联、产品打哪个靶点 · 点节点查看</p>
+      </div>
+    </div>
+    <nav class="mainnav" aria-label="主导航">
+      <a href="index.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3" width="13" height="14" rx="2"/><path d="M6.5 7h7M6.5 10.5h7M6.5 14h4"/></svg><span>新闻</span></a>
+      <a href="paths.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="15.5" r="1.7"/><circle cx="5" cy="4.5" r="1.7"/><circle cx="14.5" cy="10" r="1.7"/><path d="M5 13.8V6.2M6.7 10h6.1"/></svg><span>学习路径</span></a>
+      <a href="graph.html" aria-current="page"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="4.5" r="2"/><circle cx="4.5" cy="15" r="2"/><circle cx="15.5" cy="15" r="2"/><path d="M9.1 6.3 5.5 13.2M10.9 6.3l3.6 6.9M6.5 15h7"/></svg><span>知识星图</span></a>
+    </nav>
+  </div>
+</header>
+
+<div class="graph-bar">
+  <div class="wrap graph-bar-inner">
+    <div class="seg" role="group" aria-label="图的类型">
+      <button type="button" class="seg-btn" data-mode="articles" aria-pressed="true">文献关联</button>
+      <button type="button" class="seg-btn" data-mode="concepts" aria-pressed="false">靶点 · 产品</button>
+    </div>
+    <div class="legend" id="legend"></div>
+    <input id="gsearch" type="search" class="gsearch" placeholder="高亮包含关键字的节点" autocomplete="off">
+    <button type="button" class="btn btn-ghost" id="greset">重置视图</button>
+    <span class="graph-stat" id="gstat">加载中…</span>
+  </div>
+</div>
+
+<div class="graph-stage" id="stage">
+  <svg id="svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="知识图谱">
+    <g id="viewport">
+      <g id="edges"></g>
+      <g id="nodes"></g>
+    </g>
+  </svg>
+  <p class="graph-desc" id="gdesc"></p>
+  <aside class="gpanel" id="gpanel" hidden aria-live="polite"></aside>
+  <p class="graph-hint" id="hint">滚轮缩放 · 拖拽平移 · 单击锁定关联 · 再单击取消 · 双击打开</p>
+</div>
+
+<script src="assets/graph.js"></script>
+</body>
+</html>

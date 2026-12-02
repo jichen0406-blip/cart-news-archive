@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0A3D6B">
 <link rel="icon" type="image/png" href="assets/favicon.png?v=21e5c8b3af">
 <link rel="apple-touch-icon" href="assets/favicon.png?v=21e5c8b3af">
-<link rel="stylesheet" href="assets/style.css?v=971f4d277a">
+<link rel="stylesheet" href="assets/style.css?v=f1710c7c55">
 </head>
 <body>
 
@@ -23,11 +23,11 @@
         <p>每日自动归档 · 学术 / 非骨髓瘤 CAR-T / 行业动态</p>
       </div>
     </div>
-    <dl class="stats" id="stats" aria-label="数据概览">
-      <div><dt>收录</dt><dd id="statTotal">—</dd></div>
-      <div><dt>时间跨度</dt><dd id="statRange">—</dd></div>
-      <div><dt>最近更新</dt><dd id="statUpdated">—</dd></div>
-    </dl>
+    <nav class="mainnav" aria-label="主导航">
+      <a href="index.html" aria-current="page"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3" width="13" height="14" rx="2"/><path d="M6.5 7h7M6.5 10.5h7M6.5 14h4"/></svg><span>新闻</span></a>
+      <a href="paths.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="15.5" r="1.7"/><circle cx="5" cy="4.5" r="1.7"/><circle cx="14.5" cy="10" r="1.7"/><path d="M5 13.8V6.2M6.7 10h6.1"/></svg><span>学习路径</span></a>
+      <a href="graph.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="4.5" r="2"/><circle cx="4.5" cy="15" r="2"/><circle cx="15.5" cy="15" r="2"/><path d="M9.1 6.3 5.5 13.2M10.9 6.3l3.6 6.9M6.5 15h7"/></svg><span>知识星图</span></a>
+    </nav>
   </div>
 </header>
 
@@ -35,8 +35,10 @@
 
   <section class="filters" id="filters" aria-label="检索条件">
     <!-- 第一行：分类 -->
-    <div class="frow">
+    <div class="frow frow-chips">
       <div class="chips" id="chips" role="group" aria-label="分类筛选"></div>
+      <!-- 数据概览：挪到功能栏右上角、小字（2026-12-02 用户要求，原来在顶栏第二行很占高度） -->
+      <span class="mini-stats" id="miniStats" aria-label="数据概览"></span>
     </div>
 
     <!-- 第二行：时间 + 来源 -->
@@ -68,15 +70,21 @@
     </div>
   </section>
 
+  <div class="topics-line">
+    <div class="topics" id="topics" hidden aria-label="热门主题"></div>
+  </div>
+
   <div class="toolbar">
     <p class="count" id="count" aria-live="polite">加载中…</p>
-    <label class="pagesize">每页
-      <select id="size" aria-label="每页条数">
-        <option value="20">20</option>
-        <option value="50">50</option>
-        <option value="100">100</option>
-      </select> 条
-    </label>
+    <div class="toolbar-right">
+      <label class="pagesize">每页
+        <select id="size" aria-label="每页条数">
+          <option value="20">20</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select> 条
+      </label>
+    </div>
   </div>
 
   <ol class="list" id="list"></ol>
@@ -105,6 +113,6 @@
 </button>
 
 <script src="assets/vendor/xlsx.full.min.js?v=7f749f81a4"></script>
-<script src="assets/app.js?v=cd1287b6b1"></script>
+<script src="assets/app.js?v=a5f55c84a1"></script>
 </body>
 </html>

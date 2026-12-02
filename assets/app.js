@@ -28,6 +28,11 @@
   /** 待测量的摘要：挂上 DOM 后判断是否真的被 3 行截断 */
   var pendingClamp = [];
 
+  /** 知识库数据（data/kb.json）：相关文章、标签、热门主题 */
+  var KB = null;
+  /** id → 列表项，供「相关文章」取标题/摘要 */
+  var byId = {};
+
   // ---------------- 工具 ----------------
 
   function $(id) { return document.getElementById(id); }
@@ -117,14 +122,18 @@
   // ---------------- 渲染 ----------------
 
   function renderStats() {
-    $("statTotal").textContent = (META.total || DATA.length) + " 条";
-    $("statRange").textContent =
+    var total = META.total || DATA.length;
+    var range =
       META.firstDate && META.lastDate
         ? META.firstDate.slice(0, 7) + " ~ " + META.lastDate.slice(0, 7)
         : "—";
-    $("statUpdated").textContent = META.generatedAt
-      ? fmtDate(META.generatedAt.slice(0, 10))
-      : "—";
+    var updated = META.generatedAt ? fmtDate(META.generatedAt.slice(0, 10)) : "—";
+
+    var mini = $("miniStats");
+    if (mini) {
+      mini.textContent = "收录 " + total + " 条 · 时间跨度 " + range + " · 最近更新 " + updated;
+    }
+
     $("footMeta").textContent =
       "共 " + (META.total || 0) + " 条 · " +
       (META.firstDate || "—") + " ~ " + (META.lastDate || "—") +
@@ -163,6 +172,34 @@
 
       chips.appendChild(b);
     });
+  }
+
+  /** 热门主题 chips（来自 kb.json 的 meta.topics） */
+  function renderTopics() {
+    var box = $("topics");
+    if (!box) return;
+    var topics = (KB && KB.meta && KB.meta.topics) || [];
+    if (!topics.length) { box.hidden = true; return; }
+
+    box.innerHTML = "";
+    var label = document.createElement("span");
+    label.className = "topics-label";
+    label.textContent = "热门主题";
+    box.appendChild(label);
+
+    topics.forEach(function (t) {
+      var a = document.createElement("a");
+      a.className = "chip chip-topic";
+      a.href = "topic/" + encodeURIComponent(t.slug) + ".html";
+      a.textContent = t.name;
+      var c = document.createElement("span");
+      c.className = "n";
+      c.textContent = String(t.count);
+      a.appendChild(c);
+      box.appendChild(a);
+    });
+
+    box.hidden = false;
   }
 
   function renderSourceOptions() {
@@ -244,6 +281,25 @@
       pendingClamp.push([p, more]);
     }
 
+    // ---- 标签（来自知识库）----
+    var kb = KB && KB.articles[String(it.id)];
+    if (kb) {
+      var tagNames = [].concat(kb.tags.targets || [], kb.tags.drugs || [], kb.tags.diseases || []);
+      if (kb.tags.studyType && kb.tags.studyType !== "其他") tagNames.unshift(kb.tags.studyType);
+      if (kb.offTopic) tagNames.unshift("领域外待清理");
+      if (tagNames.length) {
+        var tagRow = document.createElement("div");
+        tagRow.className = "item-tags";
+        tagNames.slice(0, 5).forEach(function (t) {
+          var span = document.createElement("span");
+          span.className = "mini-tag";
+          span.textContent = t;
+          tagRow.appendChild(span);
+        });
+        li.appendChild(tagRow);
+      }
+    }
+
     if (it.titleEn || it.summaryEn) {
       var det = document.createElement("details");
       det.className = "item-en";
@@ -268,6 +324,44 @@
       }
       det.appendChild(body);
       li.appendChild(det);
+    }
+
+    // ---- 相关文章（知识库预计算，带理由）----
+    if (kb && kb.related && kb.related.length) {
+      var rel = document.createElement("details");
+      rel.className = "item-related";
+      var rs = document.createElement("summary");
+      var weakCount = kb.related.filter(function (r) { return r.weak; }).length;
+      rs.textContent = weakCount === kb.related.length
+        ? "同主题近期（" + kb.related.length + "）"
+        : "相关文章（" + kb.related.length + "）";
+      rel.appendChild(rs);
+
+      var ul = document.createElement("ul");
+      ul.className = "rel-list";
+      kb.related.forEach(function (r) {
+        var target = byId[String(r.id)];
+        if (!target) return;
+        var li2 = document.createElement("li");
+        li2.className = "rel-item" + (r.weak ? " rel-weak" : "");
+
+        var a2 = document.createElement("a");
+        a2.href = target.url || "#";
+        a2.target = "_blank";
+        a2.rel = "noopener noreferrer";
+        a2.textContent = target.titleCn;
+        a2.className = "rel-title";
+        li2.appendChild(a2);
+
+        var why = document.createElement("span");
+        why.className = "rel-why";
+        why.textContent = (r.weak ? "" : (r.score ? r.score.toFixed(2) + " · " : "")) + r.reason;
+        li2.appendChild(why);
+
+        ul.appendChild(li2);
+      });
+      rel.appendChild(ul);
+      li.appendChild(rel);
     }
 
     return li;
@@ -527,22 +621,32 @@
     syncFormFromState();
     bind();
 
-    fetch("data/news.json", { cache: "no-cache" })
-      .then(function (r) {
+    Promise.all([
+      fetch("data/news.json", { cache: "no-cache" }).then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json();
-      })
-      .then(function (payload) {
+      }),
+      // 知识库是可选的：拿不到不影响主列表
+      fetch("data/kb.json", { cache: "no-cache" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; }),
+    ])
+      .then(function (res) {
+        var payload = res[0];
+        KB = res[1];
+
         META = payload.meta || {};
         DATA = (payload.items || []).map(function (it) {
           it.hay = [
             it.titleCn, it.summaryCn, it.titleEn, it.summaryEn, it.source,
           ].filter(Boolean).join(" ").toLowerCase();
+          byId[String(it.id)] = it;
           return it;
         });
 
         renderStats();
         renderSourceOptions();
+        renderTopics();
         update();
 
         // 供无头测试读取状态
