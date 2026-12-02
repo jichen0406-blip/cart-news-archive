@@ -92,7 +92,10 @@ a:hover { text-decoration: underline; }
   flex: 0 0 auto;
   background: #fff;
   border-radius: 10px;
-  padding: 6px 8px;
+  /* 光学居中（2026-12-03）：logo 本身是「深藏青文字 + 橙色鹿向右伸展」的构图，
+     深色字质心落在 44.6% 处 —— 几何居中时文字看起来偏左。左侧多留 6px、右侧少留，
+     把视觉重心推回中心（不是改图片，只调卡片内边距）。 */
+  padding: 6px 6px 6px 12px;
   box-shadow: 0 2px 10px rgba(4, 24, 48, 0.22);
   line-height: 0;
 }
