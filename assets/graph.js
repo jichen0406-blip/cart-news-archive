@@ -180,10 +180,10 @@
         highlight(c.dataset.id);
         showPanel(g, c.dataset.id, isConcept);
       });
-      c.addEventListener("mouseleave", function () {
-        if (state.locked) return;
-        scheduleHide();
-      });
+      // ⚠️ 不要在这里收起面板（2026-12-02 实测踩坑）：原来的 220ms 延迟太短，
+      // 鼠标从节点移到右侧面板要 600-900ms，面板先消失 → 点击落到画布上，
+      // 表现就是「星图文本链接点不动」。改为：**只要鼠标还在图区域内就不收起**，
+      // 只有指针离开整个绘图区（或 Esc / 点空白 / 切换模式）才收起。
       /**
        * 点击 = 锁定这条关联路径（2026-12-02 用户要求）：
        *   第一次点某个点 → 锁定它的关联，鼠标移开也不消失；
@@ -358,7 +358,7 @@
       if (state.locked) return; // 已锁定就不自动收起
       panel.hidden = true;
       highlight(null);
-    }, 220);
+    }, 420);
   }
 
   function unlock() {
@@ -429,7 +429,12 @@
 
     var drag = null;
     stage.addEventListener("pointerdown", function (e) {
-      if (e.target.tagName === "circle") return;
+      // ⚠️ 关键修复（2026-12-02）：点**面板里的链接**时不能进入拖拽分支。
+      // 原来只排除了 circle，于是点击 <a> 也会 setPointerCapture 到 stage 上，
+      // 指针被画布捕获 → 浏览器不再把这次点击当成链接激活 →
+      // 表现就是「星图文本链接点不动」。合成事件不走 pointerdown/up 周期，所以测不出来。
+      if (e.target.closest && e.target.closest(".gpanel")) return;
+      if (e.target.tagName === "circle" || e.target.tagName === "text" || e.target.tagName === "A") return;
       drag = { x: e.clientX, y: e.clientY, tx: state.tx, ty: state.ty };
       stage.setPointerCapture(e.pointerId);
       stage.classList.add("dragging");
@@ -460,7 +465,7 @@
 
     panel.addEventListener("click", function (e) { e.stopPropagation(); });
     panel.addEventListener("mouseenter", function () { clearTimeout(hideTimer); });
-    panel.addEventListener("mouseleave", scheduleHide);
+    // 指针从面板回到图上时也不收起（内容仍是刚才那个节点）
 
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") unlock();
@@ -468,6 +473,10 @@
     stage.addEventListener("click", function (e) {
       // 点空白处解除锁定（点节点时已 stopPropagation）
       if (e.target.tagName !== "circle" && state.locked) unlock();
+    });
+
+    stage.addEventListener("mouseleave", function () {
+      if (!state.locked) scheduleHide();
     });
 
     var search = document.getElementById("gsearch");
