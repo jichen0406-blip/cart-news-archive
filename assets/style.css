@@ -173,7 +173,17 @@ a:hover { text-decoration: underline; }
   box-shadow: var(--shadow-sm);
 }
 
-.search-row { display: flex; gap: 12px; align-items: stretch; }
+/* 三行布局（2026-12-03）：① 分类 ② 时间+来源 ③ 关键字+重置 …… 下载最右 */
+.frow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.frow + .frow { margin-top: 12px; }
+/* 第三行的搜索框吃掉剩余宽度；下载按钮用 margin-left:auto 顶到最右 */
+.frow .search-box { flex: 1 1 260px; }
+.btn-download { margin-left: auto; }
 
 .search-box {
   position: relative;
@@ -252,15 +262,6 @@ a:hover { text-decoration: underline; }
 }
 .btn-ghost:hover { border-color: var(--blue-100); color: var(--blue-700); background: var(--blue-50); }
 
-.filter-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 14px;
-  flex-wrap: wrap;
-}
-
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
 
 .chip {
@@ -292,8 +293,6 @@ a:hover { text-decoration: underline; }
   opacity: 0.7;
 }
 
-.controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-
 .ctl {
   display: inline-flex;
   align-items: center;
@@ -302,6 +301,8 @@ a:hover { text-decoration: underline; }
   color: var(--ink-2);
   white-space: nowrap;
 }
+
+.ctl-label { color: var(--ink-2); }
 
 .ctl input[type="date"],
 .ctl select {
@@ -576,8 +577,7 @@ a:hover { text-decoration: underline; }
   .topbar-inner { flex-direction: column; align-items: flex-start; gap: 16px; }
   .stats { width: 100%; }
   .stats > div { padding: 0 16px; }
-  .filter-row { flex-direction: column; align-items: stretch; }
-  .controls { width: 100%; }
+
 }
 
 @media (max-width: 640px) {
@@ -591,11 +591,13 @@ a:hover { text-decoration: underline; }
   .stats { gap: 0; }
   .stats > div { padding: 0 12px; }
   .stats dd { font-size: 13.5px; }
-  .search-row { flex-direction: column; }
   .btn-primary { justify-content: center; width: 100%; }
   .ctl input[type="date"], .ctl select { flex: 1 1 auto; min-width: 0; }
-  .controls { flex-wrap: wrap; }
-  .controls .ctl { flex: 1 1 42%; }
+  .frow .ctl { flex: 1 1 42%; }
+  .frow .search-box { flex: 1 1 100%; }
+  /* 移动端：重置与下载并排，避免各占一行浪费竖向空间 */
+  .frow .btn-ghost { flex: 0 0 auto; }
+  .btn-download { margin-left: 0; width: auto; flex: 1 1 auto; }
   .item { padding: 14px; }
   .item-title { font-size: 15.5px; }
   .filters { padding: 12px; }
