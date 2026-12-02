@@ -1159,3 +1159,6 @@ a:hover { text-decoration: underline; }
   cursor: pointer;
   user-select: none;
 }
+
+/* 无原文链接的条目：仍可读，但视觉上不是链接 */
+.item-title-nolink { color: var(--ink); }

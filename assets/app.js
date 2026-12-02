@@ -251,12 +251,20 @@
 
     var h3 = document.createElement("h3");
     h3.className = "item-title";
-    var a = document.createElement("a");
-    a.href = it.url || "#";
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.textContent = it.titleCn || it.titleEn || "(无标题)";
-    h3.appendChild(a);
+    if (it.url) {
+      var a = document.createElement("a");
+      a.href = it.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = it.titleCn || it.titleEn || "(无标题)";
+      h3.appendChild(a);
+    } else {
+      // 没有原文链接（29 篇）——不做成 href="#" 的死链，直接纯文本
+      var span = document.createElement("span");
+      span.className = "item-title-nolink";
+      span.textContent = it.titleCn || it.titleEn || "(无标题)";
+      h3.appendChild(span);
+    }
     li.appendChild(h3);
 
     if (it.summaryCn) {
@@ -352,11 +360,17 @@
         li2.className = "rel-item" + (r.weak ? " rel-weak" : "");
 
         var a2 = document.createElement("a");
-        a2.href = target.url || "#";
-        a2.target = "_blank";
-        a2.rel = "noopener noreferrer";
-        a2.textContent = target.titleCn;
         a2.className = "rel-title";
+        a2.textContent = target.titleCn;
+        if (target.url) {
+          a2.href = target.url;
+          a2.target = "_blank";
+          a2.rel = "noopener noreferrer";
+        } else {
+          // 无原文链接：改成「在档案里搜到它」，比死链有用
+          a2.href = "?q=" + encodeURIComponent(target.titleCn.slice(0, 24));
+          a2.title = "该条没有原文链接，点此在档案中定位";
+        }
         li2.appendChild(a2);
 
         var why = document.createElement("span");

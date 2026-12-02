@@ -296,8 +296,16 @@
           a.href = href;
           if (!isConcept) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
         } else {
+          // 没有原文链接（少数文章）：点击改为「在图上定位到它」，不做死链
           a.href = "#";
-          a.addEventListener("click", function (e) { e.preventDefault(); });
+          a.title = "该条没有原文链接，点此在图上定位";
+          a.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            state.locked = m.id;
+            highlight(m.id);
+            showPanel(g, m.id, isConcept);
+          });
         }
         var dot = document.createElement("i");
         dot.style.background = (GROUPS[m.group] || {}).color || "#999";
