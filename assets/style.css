@@ -65,13 +65,22 @@ a:hover { text-decoration: underline; }
 
 /* ---------------- 顶栏 ---------------- */
 
+/* 顶栏吸顶（2026-12-03）：搜索区改成随页面滚动，由顶栏承担"始终可见"的角色。
+   用 sticky 而不是 fixed —— 不脱离文档流，下面内容不需要补 padding-top，
+   也不会在窗口变化时错位。 */
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
   background:
     radial-gradient(1200px 300px at 85% -40%, rgba(90, 170, 255, 0.35), transparent 60%),
     linear-gradient(120deg, var(--blue-900) 0%, var(--blue-700) 45%, var(--blue-600) 100%);
   color: #fff;
   padding: 26px 0 24px;
+  transition: box-shadow 0.18s ease;
 }
+
+.topbar.scrolled { box-shadow: 0 6px 22px rgba(4, 24, 48, 0.28); }
 
 .topbar-inner {
   display: flex;
@@ -154,23 +163,15 @@ a:hover { text-decoration: underline; }
 
 .main { padding-top: 22px; padding-bottom: 40px; }
 
-/* ---------------- 筛选区（吸顶） ---------------- */
+/* ---------------- 筛选区（随页面滚动，不吸顶） ---------------- */
 
 .filters {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: saturate(180%) blur(10px);
-  -webkit-backdrop-filter: saturate(180%) blur(10px);
+  background: #fff;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 16px 18px;
   box-shadow: var(--shadow-sm);
-  transition: box-shadow 0.18s ease, border-color 0.18s ease;
 }
-
-.filters.stuck { box-shadow: var(--shadow-md); border-color: var(--blue-100); border-radius: 0 0 var(--radius) var(--radius); }
 
 .search-row { display: flex; gap: 12px; align-items: stretch; }
 
@@ -537,6 +538,37 @@ a:hover { text-decoration: underline; }
 
 .footer p { margin: 0; font-size: 13px; color: var(--ink-2); }
 .footer .muted { margin-top: 4px; font-size: 12.5px; color: var(--ink-3); }
+
+/* ---------------- 回到顶部（2026-12-03） ---------------- */
+
+.to-top {
+  position: fixed;
+  right: 24px;
+  bottom: 28px;
+  z-index: 60;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--blue-100);
+  background: #fff;
+  color: var(--blue-600);
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(16, 40, 70, 0.18);
+  transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+/* display:grid 会盖掉 [hidden] 的默认样式，必须显式还原 */
+.to-top[hidden] { display: none; }
+
+.to-top:hover { background: var(--blue-50); transform: translateY(-2px); box-shadow: 0 10px 26px rgba(16, 40, 70, 0.22); }
+.to-top:active { transform: translateY(0); }
+.to-top:focus-visible { outline: 2px solid var(--blue-500); outline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .to-top { right: 16px; bottom: 18px; width: 42px; height: 42px; }
+}
 
 /* ---------------- 响应式 ---------------- */
 

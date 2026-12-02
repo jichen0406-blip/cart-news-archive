@@ -485,13 +485,25 @@
 
     $("btnDownload").addEventListener("click", downloadExcel);
 
-    // 吸顶时加深阴影
-    var filters = $("filters");
+    // 顶栏常驻（sticky 由 CSS 负责）→ 滚动后加投影做层次；
+    // 回到顶部按钮在滚动超过一屏的一半时出现。
+    var topbar = document.querySelector(".topbar");
+    var toTop = $("toTop");
+    var reduceMotion = window.matchMedia
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false;
+
     var onScroll = function () {
-      filters.classList.toggle("stuck", filters.getBoundingClientRect().top <= 0);
+      var y = window.scrollY || document.documentElement.scrollTop || 0;
+      if (topbar) topbar.classList.toggle("scrolled", y > 4);
+      toTop.hidden = y < 400;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
+
+    toTop.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    });
 
     window.addEventListener("popstate", function () {
       readUrl();
