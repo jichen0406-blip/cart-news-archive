@@ -182,7 +182,8 @@ a:hover { text-decoration: underline; }
 }
 .frow + .frow { margin-top: 12px; }
 /* 第三行的搜索框吃掉剩余宽度；下载按钮用 margin-left:auto 顶到最右 */
-.frow .search-box { flex: 1 1 260px; }
+/* 搜索框不铺满整行（2026-12-03 用户要求"原来一半"）：固定约 420px，窄屏自动收缩 */
+.frow .search-box { flex: 0 1 420px; max-width: 420px; min-width: 200px; }
 .btn-download { margin-left: auto; }
 
 .search-box {
