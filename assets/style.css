@@ -552,7 +552,7 @@ a:hover { text-decoration: underline; }
   .wrap { padding: 0 16px; }
   .topbar { padding: 20px 0 18px; }
   .brand { gap: 11px; }
-  .brand-mark { padding: 5px 6px; }
+  .brand-mark { padding: 5px 5px 5px 9px; }
   .brand-mark img { height: 38px; }
   .brand-text h1 { font-size: 17px; }
   .brand-text p { font-size: 12px; }
