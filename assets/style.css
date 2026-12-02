@@ -1152,3 +1152,10 @@ a:hover { text-decoration: underline; }
 }
 .gp-list li:hover { background: var(--blue-50); }
 .gp-list a.gp-link { flex: 1 1 auto; padding: 2px 0; }
+
+/* 画布上的文字标签也可点（2026-12-02） */
+.g-label, .g-label-big {
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+}

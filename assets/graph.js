@@ -120,6 +120,8 @@
           class: isConcept ? "g-label g-label-big" : "g-label",
         });
         t.textContent = isConcept ? n.label : "";
+        t.dataset.id = n.id;              // 标签也算这个节点的一部分
+        t.dataset.group = n.group;
         if (isConcept) gNodes.appendChild(t);
       }
     });
@@ -169,7 +171,8 @@
   // ---------------- 交互 ----------------
 
   function bindNodes(g, isConcept) {
-    var circles = gNodes.querySelectorAll("circle");
+    // 画布上的**文字标签**也要能点（2026-12-02：用户反馈「星图文本链接不能跳转」）
+    var circles = gNodes.querySelectorAll("circle, text.g-label, text.g-label-big");
     Array.prototype.forEach.call(circles, function (c) {
       // 锁定时不受悬停干扰
       c.addEventListener("mouseenter", function () {
