@@ -1229,3 +1229,8 @@ a:hover { text-decoration: underline; }
 
 .paths-count { font-size: 13px; color: var(--ink-3); }
 .paths-empty { margin: 16px 4px; font-size: 14px; color: var(--ink-3); }
+
+/* ⚠️ .path-card 设了 display:block，会把 [hidden] 的默认 display:none 压掉 ——
+   属性设上了但卡片照样显示（2026-12-03 用户反馈「搜索结果没出效果」）。
+   .path-card[hidden] 选择器权重更高，显式还原。 */
+.path-card[hidden] { display: none; }

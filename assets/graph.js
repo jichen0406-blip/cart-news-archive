@@ -508,21 +508,43 @@
   function applySearch(q) {
     var g = state.data[state.mode];
     if (!g) return;
-    var lower = q.toLowerCase();
-    var hits = [];
+
+    // 多关键字（空格分隔）：**全命中优先，没有就退回部分匹配**。
+    // 为什么不是纯 AND：星图节点的 label 就是标题/名字，很短 ——
+    // 「BCMA 桥接」在标题上往往一个都匹配不到，纯 AND 会直接给 0 条死胡同。
+    // 现在的行为：能收窄就收窄（全命中），收不到就展示部分命中并注明。
+    var terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    var all = [];
+    var partial = [];
 
     Array.prototype.forEach.call(gNodes.querySelectorAll("circle"), function (c) {
       var n = nodeById(g, c.dataset.id);
       if (!n) return;
-      if (!q) { c.style.opacity = ""; c.style.stroke = ""; c.style.strokeWidth = ""; return; }
-      var hit = String(n.label).toLowerCase().indexOf(lower) !== -1;
+
+      if (!terms.length) {
+        c.style.opacity = "";
+        c.style.stroke = "";
+        c.style.strokeWidth = "";
+        return;
+      }
+
+      var label = String(n.label).toLowerCase();
+      var matched = 0;
+      for (var i = 0; i < terms.length; i++) {
+        if (label.indexOf(terms[i]) !== -1) matched++;
+      }
+
+      var hit = matched > 0;
       c.style.opacity = hit ? 1 : 0.08;
       c.style.stroke = hit ? "#0a3d6b" : "#fff";
       c.style.strokeWidth = hit ? "2.5" : "1";
-      if (hit) hits.push(n);
+
+      if (matched === terms.length) all.push(n);
+      else if (matched > 0) partial.push(n);
     });
 
-    renderResults(g, hits, q);
+    if (all.length) renderResults(g, all, q, false);
+    else renderResults(g, partial, q, partial.length > 0);
   }
 
   /**
@@ -530,7 +552,7 @@
    * 原来只能靠「画布上找到那个亮点」，节点多的时候根本找不到；
    * 现在把匹配项列出来，点一下直接居中并锁定该节点。
    */
-  function renderResults(g, hits, q) {
+  function renderResults(g, hits, q, partial) {
     var box = document.getElementById("gresults");
     if (!box) return;
     box.textContent = "";
@@ -543,6 +565,13 @@
       box.appendChild(none);
       box.hidden = false;
       return;
+    }
+
+    if (partial) {
+      var note = document.createElement("p");
+      note.className = "gres-empty";
+      note.textContent = "没有同时包含全部词的节点，以下是部分匹配：";
+      box.appendChild(note);
     }
 
     hits.slice(0, 8).forEach(function (hd) {
