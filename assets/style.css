@@ -1162,3 +1162,70 @@ a:hover { text-decoration: underline; }
 
 /* 无原文链接的条目：仍可读，但视觉上不是链接 */
 .item-title-nolink { color: var(--ink); }
+
+/* ---- 星图搜索框 + 结果列表（2026-12-03）---- */
+.gsearch-wrap { position: relative; flex: 1 1 220px; display: flex; }
+.gsearch-wrap .gsearch { width: 100%; }
+
+.gresults {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 10px 26px rgba(16, 40, 70, .16);
+  max-height: 320px;
+  overflow: auto;
+  padding: 6px;
+}
+
+.gresults[hidden] { display: none; }
+
+.gres-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 9px;
+  cursor: pointer;
+}
+
+.gres-item:hover { background: var(--blue-50); }
+.gres-item i { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; transform: translateY(1px); }
+.gres-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.gres-empty { margin: 6px 8px; font-size: 12.5px; color: var(--ink-3); }
+
+/* ---- 学习路径搜索 ---- */
+.paths-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.paths-search input {
+  font: inherit;
+  font-size: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: 0;
+  flex: 1 1 auto;
+  max-width: 420px;
+}
+
+.paths-search input:focus { border-color: var(--blue-500); box-shadow: 0 0 0 3px rgba(42, 127, 212, .14); }
+
+.paths-count { font-size: 13px; color: var(--ink-3); }
+.paths-empty { margin: 16px 4px; font-size: 14px; color: var(--ink-3); }

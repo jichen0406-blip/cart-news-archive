@@ -30,6 +30,7 @@
   var gNodes = document.getElementById("nodes");
   var panel = document.getElementById("gpanel");
   var hideTimer = null;
+  var hoverTimer = null;
   var stage = document.getElementById("stage");
 
   function el(name, attrs) {
@@ -175,15 +176,24 @@
     var circles = gNodes.querySelectorAll("circle, text.g-label, text.g-label-big");
     Array.prototype.forEach.call(circles, function (c) {
       // 锁定时不受悬停干扰
+      // 停留 200ms 才切面板（2026-12-03）：原来鼠标一划过节点面板就换，
+      // 用户在图上移动鼠标时内容不停跳，反而看不清。
       c.addEventListener("mouseenter", function () {
         if (state.locked) return;
-        highlight(c.dataset.id);
-        showPanel(g, c.dataset.id, isConcept);
+        clearTimeout(hoverTimer);
+        var id = c.dataset.id;
+        hoverTimer = setTimeout(function () {
+          highlight(id);
+          showPanel(g, id, isConcept);
+        }, 200);
       });
-      // ⚠️ 不要在这里收起面板（2026-12-02 实测踩坑）：原来的 220ms 延迟太短，
-      // 鼠标从节点移到右侧面板要 600-900ms，面板先消失 → 点击落到画布上，
-      // 表现就是「星图文本链接点不动」。改为：**只要鼠标还在图区域内就不收起**，
-      // 只有指针离开整个绘图区（或 Esc / 点空白 / 切换模式）才收起。
+      // 离开节点：**只取消待触发的面板切换，不收起面板**。
+      // 不收起的原因（2026-12-02 实测）：原来 220ms 就收起，而鼠标从节点移到
+      // 右侧面板要 600-900ms，面板先消失 → 点击落到画布上，
+      // 表现就是「星图文本链接点不动」。改为指针离开绘图区才收。
+      c.addEventListener("mouseleave", function () {
+        clearTimeout(hoverTimer);
+      });
       /**
        * 点击 = 锁定这条关联路径（2026-12-02 用户要求）：
        *   第一次点某个点 → 锁定它的关联，鼠标移开也不消失；
@@ -449,7 +459,14 @@
     stage.addEventListener("pointerup", end);
     stage.addEventListener("pointercancel", end);
 
-    document.getElementById("greset").addEventListener("click", resetView);
+    document.getElementById("greset").addEventListener("click", function () {
+      // 重置视图时把搜索关键字一起清掉（2026-12-03 用户要求）
+      var si = document.getElementById("gsearch");
+      si.value = "";
+      applySearch("");
+      hideResults();
+      resetView();
+    });
     window.addEventListener("resize", resetView);
 
     document.querySelectorAll(".seg-btn").forEach(function (b) {
@@ -492,6 +509,8 @@
     var g = state.data[state.mode];
     if (!g) return;
     var lower = q.toLowerCase();
+    var hits = [];
+
     Array.prototype.forEach.call(gNodes.querySelectorAll("circle"), function (c) {
       var n = nodeById(g, c.dataset.id);
       if (!n) return;
@@ -500,7 +519,71 @@
       c.style.opacity = hit ? 1 : 0.08;
       c.style.stroke = hit ? "#0a3d6b" : "#fff";
       c.style.strokeWidth = hit ? "2.5" : "1";
+      if (hit) hits.push(n);
     });
+
+    renderResults(g, hits, q);
+  }
+
+  /**
+   * 搜索结果的跳转列表（2026-12-03）。
+   * 原来只能靠「画布上找到那个亮点」，节点多的时候根本找不到；
+   * 现在把匹配项列出来，点一下直接居中并锁定该节点。
+   */
+  function renderResults(g, hits, q) {
+    var box = document.getElementById("gresults");
+    if (!box) return;
+    box.textContent = "";
+
+    if (!q) { box.hidden = true; return; }
+    if (!hits.length) {
+      var none = document.createElement("p");
+      none.className = "gres-empty";
+      none.textContent = "没有匹配的节点";
+      box.appendChild(none);
+      box.hidden = false;
+      return;
+    }
+
+    hits.slice(0, 8).forEach(function (hd) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "gres-item";
+      var dot = document.createElement("i");
+      dot.style.background = (GROUPS[hd.group] || {}).color || "#999";
+      b.appendChild(dot);
+      var span = document.createElement("span");
+      span.textContent = hd.label;
+      b.appendChild(span);
+      b.addEventListener("click", function () { focusNode(g, hd.id); });
+      box.appendChild(b);
+    });
+
+    if (hits.length > 8) {
+      var more = document.createElement("p");
+      more.className = "gres-empty";
+      more.textContent = "…共 " + hits.length + " 个，继续输入缩小范围";
+      box.appendChild(more);
+    }
+    box.hidden = false;
+  }
+
+  function hideResults() {
+    var box = document.getElementById("gresults");
+    if (box) box.hidden = true;
+  }
+
+  /** 把某个节点移到画布中心并锁定 */
+  function focusNode(g, id) {
+    var nd = nodeById(g, id);
+    if (!nd) return;
+    hideResults();
+    state.locked = id;
+    state.tx = -nd.x * state.k;
+    state.ty = -nd.y * state.k;
+    applyTransform();
+    highlight(id);
+    showPanel(g, id, state.mode === "concepts");
   }
 
   // ---------------- 启动 ----------------
