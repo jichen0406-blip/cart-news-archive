@@ -402,6 +402,7 @@ a:hover { text-decoration: underline; }
 
 .tag-academic { background: var(--blue-50); color: var(--blue-700); border: 1px solid var(--blue-100); }
 .tag-cartother { background: var(--teal-50); color: var(--teal-600); border: 1px solid #cfe9e7; }
+.tag-conference { background: #f0edfa; color: #6b46c1; border: 1px solid #e0d7f7; }
 .tag-industry { background: var(--gold-50); color: var(--gold-600); border: 1px solid #f0e3c4; }
 
 .item-source {

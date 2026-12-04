@@ -14,11 +14,12 @@
 
   // ---------------- 状态 ----------------
 
-  var CATS = ["学术", "非骨髓瘤CAR-T", "行业动态"];
+  var CATS = ["会议", "学术", "非骨髓瘤CAR-T", "行业动态"];
   var CAT_CLASS = {
     "学术": "tag-academic",
     "非骨髓瘤CAR-T": "tag-cartother",
     "行业动态": "tag-industry",
+    "会议": "tag-conference",
   };
 
   var state = { q: "", cat: "", from: "", to: "", src: "", page: 1, size: 20 };
