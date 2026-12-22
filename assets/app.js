@@ -110,7 +110,9 @@
 
   function facetCounts() {
     var terms = currentTerms();
-    var out = { "": 0, "学术": 0, "非骨髓瘤CAR-T": 0, "行业动态": 0 };
+    // 从 CATS 初始化，避免漏写分类（2026-12-22：会议分类未列入 → 计数恒为 0）
+    var out = { "": 0 };
+    for (var c = 0; c < CATS.length; c++) out[CATS[c]] = 0;
     for (var i = 0; i < DATA.length; i++) {
       var it = DATA[i];
       if (!matchBase(it, terms)) continue;
